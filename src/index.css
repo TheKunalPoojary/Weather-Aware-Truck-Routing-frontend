@@ -1,0 +1,143 @@
+:root {
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --text: #1c2430;
+  --muted: #6b7380;
+  --border: #e3e6eb;
+  --accent: #0b4f6c;
+  font: 14px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+h1 { font-size: 18px; margin: 0; }
+h2 { font-size: 14px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.muted { color: var(--muted); margin: 0; }
+
+.layout { display: grid; grid-template-columns: 380px 1fr; height: 100%; }
+.panel { background: var(--panel); border-right: 1px solid var(--border); overflow-y: auto; }
+.panel-header { padding: 16px; border-bottom: 1px solid var(--border); color: var(--accent); }
+.panel-section { padding: 16px; border-bottom: 1px solid var(--border); }
+
+.map-area { position: relative; }
+.map-footer {
+  position: absolute; left: 16px; right: 16px; bottom: 24px;
+  display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.slider { display: flex; flex-direction: column; gap: 4px; flex: 1 1 320px; max-width: 560px; }
+.slider-head { display: flex; align-items: center; gap: 8px; }
+.slider-head .toggle { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+.play {
+  width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--accent); color: #fff;
+  font-size: 10px; cursor: pointer; flex: none;
+}
+.play:disabled { opacity: 0.4; cursor: default; }
+.small-inline { font-size: 12px; }
+.truck {
+  width: 20px; height: 20px; border-radius: 4px; background: #1c2430; color: #fff; font-size: 11px; font-weight: 700;
+  display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); opacity: 0.75;
+}
+.truck.selected { background: var(--accent); opacity: 1; width: 24px; height: 24px; }
+.slider input { width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; margin: 0; padding: 0; }
+.legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+
+
+/* --- Form ------------------------------------------------------------------ */
+.route-form { display: flex; flex-direction: column; gap: 10px; position: relative; }
+.field { display: flex; flex-direction: column; gap: 4px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.field label, .field legend { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0; }
+.field input[type='text'], .field input[type='number'], .field input[type='datetime-local'] {
+  font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text); width: 100%;
+}
+.field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.field-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.field-error, .form-error { color: #b3261e; margin: 0; font-size: 13px; }
+.place-input { position: relative; }
+.suggestions {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 10; margin: 2px 0 0; padding: 4px 0; list-style: none;
+  background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+.suggestions li { padding: 6px 10px; cursor: pointer; }
+.suggestions li.active { background: #eef4f7; }
+.destination { position: relative; }
+.swap {
+  position: absolute; right: 0; top: -4px; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 12px;
+  border: 1px solid var(--border); background: #fff; cursor: pointer; color: var(--accent);
+}
+.segmented { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.segmented label { flex: 1; text-align: center; padding: 6px 0; cursor: pointer; font-weight: 500; color: var(--text); }
+.segmented label + label { border-left: 1px solid var(--border); }
+.segmented label.selected { background: var(--accent); color: #fff; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+button.primary {
+  font: inherit; font-weight: 600; padding: 10px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer;
+}
+button.primary:disabled { opacity: 0.6; cursor: progress; }
+
+/* --- Route cards ----------------------------------------------------------- */
+.small { font-size: 12px; margin-top: 10px; }
+.recommendation { background: #e8f3ee; border-left: 4px solid #2e9d5b; padding: 8px 10px; border-radius: 4px; margin-bottom: 10px; }
+.recommendation.blocked { background: #f6e9f8; border-left-color: #5b1a8b; }
+.recommendation p { margin: 2px 0 0; }
+.route-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.route-card {
+  width: 100%; text-align: left; font: inherit; color: inherit; background: #fff; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+  transition: border-color 120ms, box-shadow 120ms;
+}
+.route-card:hover { border-color: #b9c3cc; }
+.route-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.route-card-head { display: flex; align-items: center; gap: 6px; }
+.route-id { font-weight: 700; margin-right: auto; }
+.badge { font-size: 11px; font-weight: 600; color: #fff; padding: 2px 6px; border-radius: 10px; }
+.badge.recommended { background: var(--accent); }
+.route-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; gap: 4px; }
+.route-stats dt { font-size: 11px; color: var(--muted); }
+.route-stats dd { margin: 0; font-weight: 600; }
+.risk-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--border); }
+.risk-bar span { height: 100%; }
+
+.map-error { height: 100%; display: grid; place-content: center; text-align: center; padding: 24px; color: var(--muted); }
+
+/* --- Map overlays ---------------------------------------------------------- */
+.map-loading {
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid var(--border);
+  padding: 8px 14px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); font-weight: 500;
+}
+.pin {
+  width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.pin-origin { background: var(--accent); }
+.pin-destination { background: #1c2430; }
+.route-label {
+  font: inherit; font-size: 12px; background: #fff; border: 2px solid; border-radius: 12px; padding: 2px 8px;
+  cursor: pointer; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); color: var(--text);
+}
+.route-label.selected { background: var(--accent); color: #fff; }
+.route-label .star { margin-left: 4px; color: #e6b800; }
+.checkpoint-popup header { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.checkpoint-popup .eta { margin: 6px 0; color: var(--muted); }
+.checkpoint-popup table { border-collapse: collapse; width: 100%; }
+.checkpoint-popup th { text-align: left; font-weight: 500; color: var(--muted); padding: 2px 8px 2px 0; }
+.checkpoint-popup td { padding: 2px 8px 2px 0; white-space: nowrap; }
+.checkpoint-popup .reason { margin: 6px 0 0; font-weight: 500; }
+.level-badge { color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 10px; }
+.level-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+@media (max-width: 800px) {
+  /* Phones: the page scrolls; form and cards first, then a tall map. */
+  html, body, #root { height: auto; }
+  .layout { display: flex; flex-direction: column; height: auto; }
+  .panel { border-right: 0; overflow: visible; }
+  .map-area { height: 85vh; flex: none; }
+  .map-footer { left: 8px; right: 8px; bottom: 32px; padding: 8px 10px; }
+  .legend { font-size: 12px; }
+}
