@@ -10,6 +10,7 @@ import Map, {
   Popup,
   Source,
 } from 'react-map-gl/maplibre'
+import { mapLib } from '../lib/maplibreWorker'
 import { boundsOf, checkpointFeatures, pointAlong, routeSegmentFeatures } from '../lib/geo'
 import { RISK_COLORS, formatDuration } from '../lib/risk'
 import { useUiStore } from '../store/ui'
@@ -132,6 +133,7 @@ export function MapView({ plan, heatmap }: Props) {
 
   return (
     <Map
+      mapLib={mapLib}
       ref={mapRef}
       initialViewState={INITIAL_VIEW}
       mapStyle={MAP_STYLE}
