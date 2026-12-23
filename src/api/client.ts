@@ -1,4 +1,5 @@
 import type { GeocodeResult, HeatmapResponse, PlanRequest, PlanResponse } from '../types/api'
+import { openMeteoSearch } from './openMeteoSearch'
 import { photonSearch } from './photon'
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? ''
@@ -29,7 +30,7 @@ export const api = {
   plan: (payload: PlanRequest) =>
     request<PlanResponse>('/api/plan/', { method: 'POST', body: JSON.stringify(payload) }),
   heatmap: (planId: string) => request<HeatmapResponse>(`/api/heatmap/?plan_id=${encodeURIComponent(planId)}`),
-  // If the backend cannot search, ask Photon from the browser (hosts can be blocked by it).
+  // If the backend cannot search, ask from the browser: Photon, then Open-Meteo's city search.
   geocode: async (q: string, signal?: AbortSignal) => {
     try {
       return await request<{ results: GeocodeResult[] }>(`/api/geocode/?q=${encodeURIComponent(q)}`, {
@@ -37,7 +38,12 @@ export const api = {
       })
     } catch (error) {
       if (signal?.aborted || (error instanceof ApiError && error.status < 500)) throw error
-      return { results: await photonSearch(q, signal) }
+      return {
+        results: await photonSearch(q, signal).catch((photonError: unknown) => {
+          if (signal?.aborted) throw photonError
+          return openMeteoSearch(q, signal)
+        }),
+      }
     }
   },
 }

@@ -23,6 +23,24 @@ describe('geocode fallback', () => {
     })
   })
 
+  it('uses Open-Meteo when Photon cannot be reached', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(reply(502, {}))
+        .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        .mockResolvedValueOnce(
+          reply(200, {
+            results: [{ name: 'Denver', admin1: 'Colorado', country_code: 'US', latitude: 39.74, longitude: -104.98 }],
+          }),
+        ),
+    )
+    await expect(api.geocode('Denver')).resolves.toEqual({
+      results: [{ label: 'Denver, Colorado, US', lat: 39.74, lon: -104.98 }],
+    })
+  })
+
   it('does not retry a rejected query', async () => {
     const fetch = vi.fn().mockResolvedValue(reply(400, { detail: 'Query too short' }))
     vi.stubGlobal('fetch', fetch)

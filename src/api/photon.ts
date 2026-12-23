@@ -1,6 +1,7 @@
 import type { GeocodeResult } from '../types/api'
 
 const PHOTON_URL = 'https://photon.komoot.io/api/'
+const TIMEOUT_MS = 4000
 
 interface Feature {
   properties: { name?: string; city?: string; state?: string; countrycode?: string }
@@ -9,7 +10,10 @@ interface Feature {
 
 /** Direct place search, with the same labels as the backend's `/api/geocode/`. */
 export async function photonSearch(q: string, signal?: AbortSignal): Promise<GeocodeResult[]> {
-  const response = await fetch(`${PHOTON_URL}?q=${encodeURIComponent(q.trim())}&limit=6&lang=en`, { signal })
+  const response = await fetch(`${PHOTON_URL}?q=${encodeURIComponent(q.trim())}&limit=6&lang=en`, {
+    // Fail fast so the next search provider gets a turn.
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]) : AbortSignal.timeout(TIMEOUT_MS),
+  })
   if (!response.ok) throw new Error('Place search is unavailable. Please try again shortly.')
   const { features } = (await response.json()) as { features: Feature[] }
 
