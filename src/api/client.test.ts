@@ -1,0 +1,32 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { api } from './client'
+
+const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('geocode fallback', () => {
+  it('asks Photon directly when the backend cannot search', async () => {
+    const seattle = {
+      properties: { name: 'Seattle', state: 'Washington', countrycode: 'US' },
+      geometry: { coordinates: [-122.33, 47.6] },
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(reply(502, { detail: 'Place search is unavailable.' }))
+        .mockResolvedValueOnce(reply(200, { features: [seattle, seattle] })),
+    )
+    await expect(api.geocode('Seattle')).resolves.toEqual({
+      results: [{ label: 'Seattle, Washington, US', lat: 47.6, lon: -122.33 }],
+    })
+  })
+
+  it('does not retry a rejected query', async () => {
+    const fetch = vi.fn().mockResolvedValue(reply(400, { detail: 'Query too short' }))
+    vi.stubGlobal('fetch', fetch)
+    await expect(api.geocode('a')).rejects.toThrow('Query too short')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+})
